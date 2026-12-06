@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Products - AcuArt Gallery{% endblock %}
+
+{% block content %}
+{% if single %}
+    <div class="breadcrumb">
+        <a href="{{ url_for('index') }}">Home</a> &gt; <a href="{{ url_for('view_product') }}">Products</a> &gt; <span>Product #{{ product['id'] if product else '' }}</span>
+    </div>
+
+    {% if error %}
+        <div class="error-panel">
+            <h3>⚠️ Database Error</h3>
+            <p class="error-text"><code>{{ error }}</code></p>
+        </div>
+    {% endif %}
+
+    {% if product %}
+        <div class="detail-card">
+            <div class="detail-header">
+                <h2>{{ product['title'] }}</h2>
+                <span class="price-tag">${{ "%.2f"|format(product['price']) }}</span>
+            </div>
+            <div class="detail-body">
+                <h4>Description</h4>
+                <p>{{ product['description'] }}</p>
+            </div>
+            <div class="detail-footer">
+                <a href="{{ url_for('view_product') }}" class="btn-detail">← Back to All Products</a>
+            </div>
+        </div>
+    {% elif not error %}
+        <div class="empty-state">
+            <h3>Product Not Found</h3>
+            <a href="{{ url_for('view_product') }}" class="btn-detail">Back to Catalog</a>
+        </div>
+    {% endif %}
+
+{% else %}
+    <div class="section-header">
+        <h2>Curated Collection</h2>
+        <p>Browse our complete catalog of contemporary and classical art pieces.</p>
+    </div>
+
+    <div class="grid grid-3">
+        {% for prod in products %}
+        <div class="card product-card">
+            <div class="card-image-placeholder">Item #{{ prod['id'] }}</div>
+            <div class="card-body">
+                <h3><a href="{{ url_for('view_product', id=prod['id']) }}">{{ prod['title'] }}</a></h3>
+                <p class="product-price">${{ "%.2f"|format(prod['price']) }}</p>
+                <p class="product-desc">{{ prod['description'] }}</p>
+                <a href="{{ url_for('view_product', id=prod['id']) }}" class="btn-detail">Inspect (ID: {{ prod['id'] }})</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

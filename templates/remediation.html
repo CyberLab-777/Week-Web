@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Defensive Security & Remediation Guide{% endblock %}
+
+{% block content %}
+<div class="remediation-container">
+    <div class="section-header">
+        <h2>🛡️ Classroom Defense Guide: Preventing SQL Injection</h2>
+        <p>Understanding the root cause of SQLi and how to remediate it in modern web development.</p>
+    </div>
+
+    <div class="card mb-4">
+        <h3>1. The Root Cause: Mixing Code with Untrusted Data</h3>
+        <p>SQL injection occurs when unvalidated user input is directly concatenated or formatted into an executable SQL string. The database parser cannot differentiate between the intended SQL commands and attacker-supplied control characters (such as <code>'</code>, <code>"</code>, <code>--</code>, or <code>UNION</code>).</p>
+    </div>
+
+    <div class="code-comparison-grid">
+        <div class="code-box insecure">
+            <div class="code-header">❌ Insecure Implementation (Vulnerable to SQLi)</div>
+            <pre><code># Python / Flask
+artist_id = request.args.get("id")
+
+# FLAW: String formatting combines query command and user input
+query = f"SELECT id, name, bio FROM artists WHERE id = {artist_id}"
+
+cursor.execute(query)  # Database compiles and executes attacker payloads!</code></pre>
+            <div class="box-expl">
+                <strong>Why it fails:</strong> If <code>artist_id</code> is <code>1 UNION SELECT 1, uname, pass, email FROM users--</code>, the database executes the appended statement.
+            </div>
+        </div>
+
+        <div class="code-box secure">
+            <div class="code-header">✅ Secure Implementation (Parameterized Query / Prepared Statement)</div>
+            <pre><code># Python / Flask / SQLite
+artist_id = request.args.get("id")
+
+# FIX: Use parameterized placeholders (?)
+query = "SELECT id, name, bio FROM artists WHERE id = ?"
+
+# The database driver treats the parameter strictly as literal data
+cursor.execute(query, (artist_id,))</code></pre>
+            <div class="box-expl">
+                <strong>Why it works:</strong> The query structure is pre-compiled. The database engine guarantees the parameter is treated strictly as a literal scalar value, preventing code interpretation.
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <h3>2. Key Defensive Principles to Teach Students</h3>
+        <ul class="principles-list">
+            <li><strong>Always use Parameterized Queries (Prepared Statements):</strong> Available in Python (<code>cursor.execute(sql, (param,))</code>), PHP PDO (<code>$stmt->execute(['id' => $id])</code>), Java JDBC (<code>PreparedStatement</code>), and Node.js.</li>
+            <li><strong>Use Object-Relational Mappers (ORMs):</strong> Tools like SQLAlchemy, Django ORM, Prisma, or Hibernate automatically parameterize queries by default.</li>
+            <li><strong>Input Validation & Type Casting:</strong> If an endpoint expects an integer ID, strictly cast it (<code>int(artist_id)</code>) before using it.</li>
+            <li><strong>Least Privilege:</strong> Ensure web database accounts only possess the minimal permissions needed (e.g., read-only on public catalogues, no DROP/ALTER permissions).</li>
+            <li><strong>Disable Verbose Error Reporting in Production:</strong> Raw database error stack traces leak database technology, table names, and column types.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

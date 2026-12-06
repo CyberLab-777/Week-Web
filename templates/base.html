@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AcuArt Gallery - Cyber Lab{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('index') }}" class="brand-logo">
+                <span class="logo-mark">🎨</span>
+                <span class="logo-text">AcuArt <span>Gallery</span></span>
+            </a>
+            <nav class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('view_artist') }}">Artists</a>
+                <a href="{{ url_for('view_product') }}">Products</a>
+                {% if session.get('user') %}
+                    <a href="{{ url_for('profile') }}" class="btn-sm">Account ({{ session['user']['uname'] }})</a>
+                    <a href="{{ url_for('logout') }}" class="btn-sm-outline">Logout</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn-sm">Sign In</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <div class="lab-banner">
+        <div class="lab-banner-content">
+            <span class="lab-tag">Vuln Web Lab Environment By CyberLab-777</span>
+            <span>Target Endpoint: <code>http://127.0.0.1:8080/artists?id=1</code></span>
+            <button onclick="resetLabDb()" class="btn-reset">Reset DB</button>
+        </div>
+    </div>
+
+    <main class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>© 2026 Vuln Web Developed for Practicing SQL Injection Attack by CyberLab-777</p>
+        </div>
+    </footer>
+
+    <script>
+        function resetLabDb() {
+            if(confirm("Reset database to its original state?")) {
+                fetch('/api/reset-db', {method: 'POST'})
+                .then(r => r.json())
+                .then(data => {
+                    alert(data.message);
+                    window.location.reload();
+                });
+            }
+        }
+    </script>
+</body>
+</html>

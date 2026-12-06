@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - AcuArt Gallery{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <h2>Customer & Staff Portal</h2>
+        <p class="auth-subtitle">Log in to view orders, account records, and art holdings.</p>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <div class="form-group">
+                <label for="uname">Username</label>
+                <input type="text" id="uname" name="uname" placeholder="e.g. admin or john_doe" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="pass">Password</label>
+                <input type="password" id="pass" name="pass" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-primary">Sign In</button>
+        </form>
+
+        {% if error %}
+            <div class="error-panel mt-2">
+                <code>{{ error }}</code>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
